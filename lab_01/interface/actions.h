@@ -29,7 +29,7 @@ typedef struct actions_data
     
 } actions_data_t;
 
-exit_t actions_process(actions_data_t data);
-actions_data_t action_init(const app_settings_t &app, action_t action);
+exit_t actions_process(const actions_data_t actions_data);
+actions_data_t action_init(const app_settings_t &app, const action_t action);
 
 #endif

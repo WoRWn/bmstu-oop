@@ -10,7 +10,7 @@ point2D_t point2D_init(void)
     return point2D;
 }
 
-point2D_t point_projection(const point_t &point, int win_width, int win_height)
+point2D_t point_projection(const point_t &point, const int win_width, const int win_height)
 {  
     point2D_t point2D = point2D_init();
     double distance = PROJECTION_DIST - point.x;

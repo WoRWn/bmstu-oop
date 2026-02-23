@@ -31,7 +31,8 @@ void print_errors(exit_t exit_code)
         case INVALID_ACTION:
             cout << "Ошибка: некорректное действие." << endl;
             break;
-        case OK:
-            ;
+        default:
+            cout << "Ошибка: Неизвестная ошибка." << endl;
+            break;
     };
 }

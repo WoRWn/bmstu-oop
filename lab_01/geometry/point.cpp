@@ -2,15 +2,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
+#include <cstring>
 
 #define EPS 1E-7
 #define PI 3.14
 
-static exit_t points_arr_alloc(point_t *&points_arr, size_t size);
+static exit_t points_arr_size_fread(size_t &size, FILE *file);
+static exit_t points_arr_alloc(point_t **points_arr, const size_t size);
 static exit_t point_fread(point_t &point, FILE *file);
-static double deg_to_rad(double angle);
+static double deg_to_rad(const double angle);
 
-point_t point_set(double x, double y, double z)
+point_t point_set(const double x, const double y, const double z)
 {
     point_t point = { x, y, z };
     return point;
@@ -21,17 +23,15 @@ point_t point_init(void)
     return point_set(0, 0, 0);
 }
 
-exit_t point_div(point_t &point, double divisor)
+exit_t point_div(point_t &point, const double divisor)
 {
     exit_t exit_code = OK;
     if (fabs(divisor) < EPS)
-        exit_code = DIV_BY_ZERO;
-    else
-    {
-        point.x /= divisor;
-        point.y /= divisor;
-        point.z /= divisor;  
-    }
+        return DIV_BY_ZERO;
+
+    point.x /= divisor;
+    point.y /= divisor;
+    point.z /= divisor;  
     return exit_code;
 }
 
@@ -52,17 +52,16 @@ exit_t points_arr_fread(points_arr_t &points, FILE *file)
 {
     exit_t exit_code = OK;
     if (!file)
-        exit_code = INVALID_FILE;
-    else
-    {
-        if (fscanf(file, "%zu", &points.size) != 1 || points.size == 0)
-            exit_code = INVALID_FILE_DATA;
-        else
-            exit_code = points_arr_alloc(points.data, points.size);
+        return INVALID_FILE;
 
-        if (exit_code == OK)
-            for (size_t i = 0; i < points.size && exit_code == OK; i++)
-                exit_code = point_fread(points.data[i], file);
+    exit_code = points_arr_size_fread(points.size, file);
+    if (exit_code == OK)
+    {
+        exit_code = points_arr_alloc(&points.data, points.size);
+        for (size_t i = 0; i < points.size && exit_code == OK; i++)
+            exit_code = point_fread(points.data[i], file);
+        if (exit_code != OK)
+            points_arr_free(points);
     }
     return exit_code;
 }
@@ -119,23 +118,21 @@ void point_scale(point_t &point, const scales_t &scales)
     point.z *= scales.k_z;
 }
 
-static double deg_to_rad(double angle)
+static double deg_to_rad(const double angle)
 {
     return angle * (PI / 180);
 }
 
 
-static exit_t points_arr_alloc(point_t *&points_arr, size_t size)
+static exit_t points_arr_alloc(point_t **points_arr, const size_t size)
 {
     exit_t exit_code = OK;
     if (size == 0)
-        exit_code = INVALID_ARGS;
-    else
-    {
-        points_arr = (point_t *)malloc(size * sizeof(point_t));
-        if (!points_arr)
-            exit_code = ALLOC_ERR;  
-    }
+        return INVALID_ARGS;
+
+    *points_arr = (point_t *)malloc(size * sizeof(point_t));
+    if (!*points_arr)
+        exit_code = ALLOC_ERR;  
     return exit_code;
 }
 
@@ -143,14 +140,20 @@ static exit_t point_fread(point_t &point, FILE *file)
 {
     exit_t exit_code = OK;
     if (!file)
-        exit_code = INVALID_FILE;
+        return INVALID_FILE;
+
+    point_t tmp_point;
+    if (fscanf(file, "%lf %lf %lf", &tmp_point.x, &tmp_point.y, &tmp_point.z) == 3 || feof(file))
+        point = tmp_point;
     else
-    {
-        point_t tmp_point;
-        if (fscanf(file, "%lf %lf %lf", &tmp_point.x, &tmp_point.y, &tmp_point.z) == 3 || feof(file))
-            point = tmp_point;
-        else
-            exit_code = INVALID_FILE_DATA;
-    }       
+        exit_code = INVALID_FILE_DATA;       
+    return exit_code;
+}
+
+static exit_t points_arr_size_fread(size_t &size, FILE *file)
+{
+    exit_t exit_code = OK;
+    if (fscanf(file, "%zu", size) != 2 || size == 0)
+        exit_code = INVALID_FILE_DATA;
     return exit_code;
 }

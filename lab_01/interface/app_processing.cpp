@@ -9,19 +9,19 @@
 
 static exit_t app_load_action(const app_settings_t &app, const char *filename);
 static exit_t app_draw_action(const app_settings_t &app);
-static exit_t app_rotate_action(const app_settings_t &app, angles_t angles);
-static exit_t app_shift_action(const app_settings_t &app, point_t shifts);
-static exit_t app_scale_action(const app_settings_t &app, scales_t scales);
+static exit_t app_rotate_action(const app_settings_t &app, const angles_t angles);
+static exit_t app_shift_action(const app_settings_t &app, const point_t shifts);
+static exit_t app_scale_action(const app_settings_t &app, const scales_t scales);
 static exit_t app_destroy_action(const app_settings_t &app);
 static exit_t app_update_action(const app_settings_t &app);
 static angles_t app_rotation_keys(const Uint8 *keys);
 static scales_t app_scaling_keys(const Uint8 *keys);
 static point_t app_shifting_keys(const Uint8 *keys);
-static int is_rotating(angles_t angles);
-static int is_scaling(scales_t scales);
-static int is_shifting(point_t shifts);
+static int is_rotating(const angles_t angles);
+static int is_scaling(const scales_t scales);
+static int is_shifting(const point_t shifts);
 
-exit_t app_process(app_settings_t &app, int delay_ms, const char *filename)
+exit_t app_process(const app_settings_t &app, const int delay_ms, const char *filename)
 {
     exit_t exit_code = OK;
     if (!filename || delay_ms < 0)
@@ -36,9 +36,16 @@ exit_t app_process(app_settings_t &app, int delay_ms, const char *filename)
     {
         app_win_clear(app);
         exit_code = app_update_action(app);
-        app_win_present(app);
+        if (exit_code == OK)
+        {
+            exit_code = app_draw_action(app);
 
-        app_delay(delay_ms);
+            if (exit_code == OK)
+            {
+                app_win_present(app);
+                app_delay(delay_ms);
+            }
+        }
     }
     
     app_destroy_action(app);
@@ -61,21 +68,21 @@ static exit_t app_draw_action(const app_settings_t &app)
     return actions_process(data);
 }
 
-static exit_t app_rotate_action(const app_settings_t &app, angles_t angles)
+static exit_t app_rotate_action(const app_settings_t &app, const angles_t angles)
 {
     actions_data_t data = action_init(app, ROTATE);
     data.angles = angles;
     return actions_process(data);
 }
 
-static exit_t app_shift_action(const app_settings_t &app, point_t shifts)
+static exit_t app_shift_action(const app_settings_t &app, const point_t shifts)
 {
     actions_data_t data = action_init(app, SHIFT);
     data.shifts = shifts;
     return actions_process(data);
 }
 
-static exit_t app_scale_action(const app_settings_t &app, scales_t scales)
+static exit_t app_scale_action(const app_settings_t &app, const scales_t scales)
 {
     actions_data_t data = action_init(app, SCALE);
     data.scales = scales;
@@ -109,9 +116,6 @@ static exit_t app_update_action(const app_settings_t &app)
         if (is_shifting(shifts))
             exit_code = app_shift_action(app, shifts);
     }
-
-    if (exit_code == OK)
-        exit_code = app_draw_action(app);
     return exit_code;
 }
 
@@ -170,17 +174,17 @@ static point_t app_shifting_keys(const Uint8 *keys)
     return shifts;
 }
 
-static int is_rotating(angles_t angles)
+static int is_rotating(const angles_t angles)
 {
     return angles.alpha != 0 || angles.beta != 0 || angles.gamma != 0;
 }
 
-static int is_scaling(scales_t scales)
+static int is_scaling(const scales_t scales)
 {
     return scales.k_x != 1 || scales.k_y != 1 || scales.k_z != 1;
 }
 
-static int is_shifting(point_t shifts)
+static int is_shifting(const point_t shifts)
 {
     return shifts.x != 0 || shifts.y != 0 || shifts.z != 0;
 }

@@ -11,7 +11,8 @@ typedef enum
     ALLOC_ERR,
     INVALID_ARGS,
     APP_INIT_FAILED,
-    INVALID_ACTION
+    INVALID_ACTION,
+    INVALID_OBJECT_EDGES
 } exit_t;
 
 void print_errors(exit_t exit_code);

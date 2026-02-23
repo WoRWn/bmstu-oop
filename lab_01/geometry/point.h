@@ -19,8 +19,8 @@ typedef struct points
 } points_arr_t;
 
 point_t point_init(void);
-point_t point_set(double x, double y, double z);
-exit_t point_div(point_t &point, double divisor);
+point_t point_set(const double x, const double y, const double z);
+exit_t point_div(point_t &point, const double divisor);
 points_arr_t points_arr_init(void);
 void points_arr_free(points_arr_t &points);
 exit_t points_arr_fread(points_arr_t &points, FILE *file);

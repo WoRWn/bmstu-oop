@@ -16,7 +16,7 @@ typedef struct edges
     size_t size;
 } edges_arr_t;
 
-edge_t edge_set(size_t edge_a_ind, size_t edge_b_ind);
+edge_t edge_set(size_t edge_a_ind, size_t const edge_b_ind);
 edge_t edge_init(void);
 edges_arr_t edges_arr_init(void);
 void edges_arr_free(edges_arr_t &edge);

@@ -10,7 +10,7 @@ typedef struct point2D
 } point2D_t;
 
 point2D_t point2D_init(void);
-point2D_t point_projection(const point_t &point, int win_width, int win_height);
+point2D_t point_projection(const point_t &point, const int win_width, const int win_height);
 int get_projection_dist(void);
 
 #endif
