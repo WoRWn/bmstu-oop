@@ -14,8 +14,8 @@ object_t object_init(void)
 
 void object_free(object_t &obj)
 {
-    points_arr_free(obj.vertices);
-    edges_arr_free(obj.edges);
+    points_arr_free(points_arr_get_data(obj.vertices));
+    edges_arr_free(edges_arr_get_data(obj.edges));
 }
 
 exit_t object_load(object_t &obj, const char *filename)
@@ -31,15 +31,16 @@ exit_t object_load(object_t &obj, const char *filename)
     {
         object_t new_obj = object_init();
         exit_code = object_fread(new_obj, file);
+        fclose(file);
 
         if (exit_code == OK)
         {
             exit_code = object_is_valid(new_obj);
             if (exit_code == OK)
                 exit_code = object_transfer(obj, new_obj);
-        }
-
-        fclose(file);
+            else
+                object_free(new_obj);
+        }  
     }
     return exit_code;
 }
@@ -103,7 +104,7 @@ static exit_t object_fread(object_t &obj, FILE *file)
     {
         exit_code = edges_arr_fread(obj.edges, file);
         if (exit_code != OK)
-            points_arr_free(obj.vertices);
+            points_arr_free(points_arr_get_data(obj.vertices));
     }
     return exit_code;
 }

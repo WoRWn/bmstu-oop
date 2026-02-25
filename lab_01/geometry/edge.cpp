@@ -24,11 +24,9 @@ edges_arr_t edges_arr_init(void)
     return edges;
 }
 
-void edges_arr_free(edges_arr_t &edge)
+void edges_arr_free(edge_t *edges_data)
 {
-    free(edge.data);
-    edge.data = NULL;
-    edge.size = 0;
+    free(edges_data);
 }
 
 exit_t edges_arr_fread(edges_arr_t &edges, FILE *file)
@@ -41,10 +39,10 @@ exit_t edges_arr_fread(edges_arr_t &edges, FILE *file)
     if (exit_code == OK)
     {
         exit_code = edges_arr_alloc(&edges.data, edges.size);
-        for (size_t i = 0; i < edges.size && exit_code == OK; i++)
+        for (size_t i = 0; exit_code == OK && i < edges.size; i++)
             exit_code = edge_fread(edges.data[i], file);
         if (exit_code != OK)
-            edges_arr_free(edges);
+            edges_arr_free(edges.data);
     }
     return exit_code;
 }

@@ -11,6 +11,9 @@ static exit_t points_arr_size_fread(size_t &size, FILE *file);
 static exit_t points_arr_alloc(point_t **points_arr, const size_t size);
 static exit_t point_fread(point_t &point, FILE *file);
 static double deg_to_rad(const double angle);
+static void point_rotate_x(point_t &point, double alpha);
+static void point_rotate_y(point_t &point, double beta);
+static void point_rotate_z(point_t &point, double gamma);
 
 point_t point_set(const double x, const double y, const double z)
 {
@@ -41,11 +44,9 @@ points_arr_t points_arr_init(void)
     return points;
 }
 
-void points_arr_free(points_arr_t &points)
+void points_arr_free(point_t *points_data)
 {
-    free(points.data);
-    points.data = NULL;
-    points.size = 0;
+    free(points_data);
 }
 
 exit_t points_arr_fread(points_arr_t &points, FILE *file)
@@ -58,10 +59,10 @@ exit_t points_arr_fread(points_arr_t &points, FILE *file)
     if (exit_code == OK)
     {
         exit_code = points_arr_alloc(&points.data, points.size);
-        for (size_t i = 0; i < points.size && exit_code == OK; i++)
+        for (size_t i = 0; exit_code == OK && i < points.size; i++)
             exit_code = point_fread(points.data[i], file);
         if (exit_code != OK)
-            points_arr_free(points);
+            points_arr_free(points.data);
     }
     return exit_code;
 }
@@ -78,28 +79,12 @@ size_t points_arr_get_size(const points_arr_t &points)
 
 void point_rotate(point_t &point, const point_t &center, const angles_t &angles)
 {
-    point_t neg_center = { -center.x, -center.y, -center.z };
+    point_t neg_center = point_set(-center.x, -center.y, -center.z);
     point_shift(point, neg_center);
 
-    double cx = cos(deg_to_rad(angles.alpha));
-    double sx = sin(deg_to_rad(angles.alpha));
-    double cy = cos(deg_to_rad(angles.beta));
-    double sy = sin(deg_to_rad(angles.beta));
-    double cz = cos(deg_to_rad(angles.gamma));
-    double sz = sin(deg_to_rad(angles.gamma));
-
-    double x = point.x;
-    double y = point.y;
-    double z = point.z;
-
-    double x1 = x * cz - y * sz;
-    double y1 = x * sz + y * cz;
-    double x2 = x1 * cy + z * sy;
-    double z2 = -x1 * sy + z * cy;
-    
-    point.y = y1 * cx - z2 * sx;
-    point.z = y1 * sx + z2 * cx;
-    point.x = x2;
+    point_rotate_z(point, angles.gamma);
+    point_rotate_y(point, angles.beta);
+    point_rotate_x(point, angles.alpha);
 
     point_shift(point, center);
 }
@@ -116,6 +101,11 @@ void point_scale(point_t &point, const scales_t &scales)
     point.x *= scales.k_x;
     point.y *= scales.k_y;
     point.z *= scales.k_z;
+}
+
+int point_is_visible(const point_t point, const int projection_dist)
+{
+    return point.x < projection_dist;
 }
 
 static double deg_to_rad(const double angle)
@@ -156,4 +146,40 @@ static exit_t points_arr_size_fread(size_t &size, FILE *file)
     if (fscanf(file, "%zu", size) != 2 || size == 0)
         exit_code = INVALID_FILE_DATA;
     return exit_code;
+}
+
+static void point_rotate_x(point_t &point, double alpha)
+{
+    double cos_a = cos(deg_to_rad(alpha));
+    double sin_a = sin(deg_to_rad(alpha));
+    
+    double y = point.y;
+    double z = point.z;
+    
+    point.y = y * cos_a - z * sin_a;
+    point.z = y * sin_a + z * cos_a;
+}
+
+static void point_rotate_y(point_t &point, double beta)
+{
+    double cos_b = cos(deg_to_rad(beta));
+    double sin_b = sin(deg_to_rad(beta));
+    
+    double x = point.x;
+    double z = point.z;
+    
+    point.x = x * cos_b + z * sin_b;
+    point.z = -x * sin_b + z * cos_b;
+}
+
+static void point_rotate_z(point_t &point, double gamma)
+{
+    double cos_g = cos(deg_to_rad(gamma));
+    double sin_g = sin(deg_to_rad(gamma));
+    
+    double x = point.x;
+    double y = point.y;
+    
+    point.x = x * cos_g - y * sin_g;
+    point.y = x * sin_g + y * cos_g;
 }

@@ -21,8 +21,10 @@ struct app_geom
     int win_height;
 };
 
+static void app_set_color(const app_settings_t &app);
+static exit_t app_draw_lines(const edges_arr_t &edges, const points_arr_t &points, SDL_Renderer *renderer, const app_geom_t app_geom);
 static void app_draw_line(SDL_Renderer *renderer, const point_t point_a, const point_t point_b, const app_geom_t app_geom);
-static int point_is_visible(const point_t point, const int projection_dist);
+static void draw_line(SDL_Renderer *renderer, point2D_t point2D_a, point2D_t point2D_b);
 
 app_settings_t *app_init(const char *title, const int width, const int height)
 {
@@ -119,26 +121,33 @@ const Uint8 *app_get_keyboard_state(const app_settings_t &app)
 exit_t object_draw(const app_settings_t &app, const object_t &obj)
 {
     exit_t exit_code = OK;
-    size_t points_cnt = points_arr_get_size(obj.vertices);
-    size_t edges_cnt = edges_arr_get_size(obj.edges);
-
-    if (points_cnt == 0 || edges_cnt == 0)
-        return INVALID_ARGS;
-    
-    point_t *vertices = points_arr_get_data(obj.vertices);
-    edge_t *edges = edges_arr_get_data(obj.edges);
-    
-    color_t pen_color = app.pen_color;
-    SDL_SetRenderDrawColor(app.renderer, pen_color.r, pen_color.g, pen_color.b, pen_color.a);
+        
+    app_set_color(app);
 
     app_geom_t app_geom;
     app_geometry(app, app_geom);
 
-    for (size_t i = 0; i < edges_cnt; i++)
+    app_draw_lines(obj.edges, obj.vertices, app.renderer, app_geom);
+    return exit_code;
+}
+
+static void app_set_color(const app_settings_t &app)
+{
+    color_t pen_color = app.pen_color;
+    SDL_SetRenderDrawColor(app.renderer, pen_color.r, pen_color.g, pen_color.b, pen_color.a);
+}
+
+static exit_t app_draw_lines(const edges_arr_t &edges, const points_arr_t &points, SDL_Renderer *renderer, const app_geom_t app_geom)
+{
+    exit_t exit_code = OK;
+    if (!renderer || edges.size == 0 || points.size == 0)
+        return INVALID_ARGS;
+
+    for (size_t i = 0; i < edges.size; i++)
     {
-        int ind1 = edges[i].first_vertex;
-        int ind2 = edges[i].second_vertex;
-        app_draw_line(app.renderer, vertices[ind1], vertices[ind2], app_geom);
+        int ind1 = edges_arr_get_data(edges)[i].first_vertex;
+        int ind2 = edges_arr_get_data(edges)[i].second_vertex;
+        app_draw_line(renderer, points.data[ind1], points.data[ind2], app_geom);
     }
     return exit_code;
 }
@@ -148,40 +157,15 @@ static void app_draw_line(SDL_Renderer *renderer, const point_t point_a, const p
     if (!renderer) 
         return;
     
-    int width = app_geom.win_width;
-    int height = app_geom.win_height;
-    
-    int projection_dist = get_projection_dist();
-    int point_a_is_vis = point_is_visible(point_a, projection_dist);
-    int point_b_is_vis = point_is_visible(point_b, projection_dist);
+    line3D_t line3D = { point_a, point_b };
+    line2D_t line2D;
+    int is_visible = calc_visible_line_projection(line2D, line3D, app_geom.win_width, app_geom.win_height);
 
-    point2D_t point2D_a = point2D_init();
-    point2D_t point2D_b = point2D_init();
-    if (point_a_is_vis && point_b_is_vis) 
-    {
-        point2D_a = point_projection(point_a, width, height);
-        point2D_b = point_projection(point_b, width, height);
-    }
-    else if (point_a_is_vis != point_b_is_vis)
-    {
-        point_t visible_point = (point_a_is_vis) ? point_a : point_b;
-        point_t hidden_point = (point_a_is_vis) ? point_b : point_a;
-        double t = (projection_dist - visible_point.x) / (hidden_point.x - visible_point.x);
-        
-        point_t clipped_point;
-        clipped_point.x = projection_dist;
-        clipped_point.y = visible_point.y + t * (hidden_point.y - visible_point.y);
-        clipped_point.z = visible_point.z + t * (hidden_point.z - visible_point.z);
-    
-        point2D_a = point_projection(visible_point, width, height);
-        point2D_b = point_projection(clipped_point, width, height);
-    }
-
-    if (point_a_is_vis || point_b_is_vis)
-        SDL_RenderDrawLine(renderer, (int)point2D_a.x, (int)point2D_a.y, (int)point2D_b.x, (int)point2D_b.y);
+    if (is_visible)
+        draw_line(renderer, line2D.p_a, line2D.p_b);
 }
 
-static int point_is_visible(const point_t point, const int projection_dist)
+static void draw_line(SDL_Renderer *renderer, point2D_t point2D_a, point2D_t point2D_b)
 {
-    return point.x < projection_dist;
+    SDL_RenderDrawLine(renderer, point2D_a.x, point2D_a.y, point2D_b.x, point2D_b.y);
 }

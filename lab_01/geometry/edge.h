@@ -19,7 +19,7 @@ typedef struct edges
 edge_t edge_set(size_t edge_a_ind, size_t const edge_b_ind);
 edge_t edge_init(void);
 edges_arr_t edges_arr_init(void);
-void edges_arr_free(edges_arr_t &edge);
+void edges_arr_free(edge_t *edges_data);
 exit_t edges_arr_fread(edges_arr_t &edges, FILE *file);
 edge_t *edges_arr_get_data(const edges_arr_t &edges);
 size_t edges_arr_get_size(const edges_arr_t &edges);
