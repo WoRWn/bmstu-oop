@@ -143,7 +143,7 @@ static exit_t point_fread(point_t &point, FILE *file)
 static exit_t points_arr_size_fread(size_t &size, FILE *file)
 {
     exit_t exit_code = OK;
-    if (fscanf(file, "%zu", size) != 2 || size == 0)
+    if (fscanf(file, "%zu", &size) != 1 || size == 0)
         exit_code = INVALID_FILE_DATA;
     return exit_code;
 }

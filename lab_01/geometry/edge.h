@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include "errors.h"
+#include "projection.h"
 
 typedef struct edge
 {
@@ -23,5 +24,7 @@ void edges_arr_free(edge_t *edges_data);
 exit_t edges_arr_fread(edges_arr_t &edges, FILE *file);
 edge_t *edges_arr_get_data(const edges_arr_t &edges);
 size_t edges_arr_get_size(const edges_arr_t &edges);
+exit_t edge_get_points(line3D_t &line, const edge_t &edge, const points_arr_t &points);
+int check_edge(const edge_t &edge, const size_t points_cnt);
 
 #endif

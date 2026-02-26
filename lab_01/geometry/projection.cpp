@@ -14,16 +14,17 @@ point2D_t point2D_init(void)
     return point2D;
 }
 
+line3D_t line_init(void)
+{
+    return { point_init(), point_init() };
+}
+
 int calc_visible_line_projection(line2D_t &line2D, const line3D_t &line3D, int width, int height)
 {
-    int width = width;
-    int height = height;
-
     int is_visible = 1;
     int point_a_is_vis = point_is_visible(line3D.p_a, PROJECTION_DIST);
     int point_b_is_vis = point_is_visible(line3D.p_b, PROJECTION_DIST);
 
-    line2D_t line2D;
     if (point_a_is_vis && point_b_is_vis) 
         line2D = fully_visible_line_projection(line3D, width, height);
     else if (point_a_is_vis != point_b_is_vis)
@@ -52,8 +53,8 @@ static line2D_t partly_visible_line_projection(const line3D_t &line3D, int width
     clipped_point.y = visible_point.y + t * (hidden_point.y - visible_point.y);
     clipped_point.z = visible_point.z + t * (hidden_point.z - visible_point.z);
 
-    line3D_t line3D = { visible_point, clipped_point };
-    line2D_t line2D = fully_visible_line_projection(line3D, width, height);
+    line3D_t new_line3D = { visible_point, clipped_point };
+    line2D_t line2D = fully_visible_line_projection(new_line3D, width, height);
     return line2D;
 }
 

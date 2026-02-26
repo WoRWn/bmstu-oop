@@ -21,9 +21,9 @@ struct app_geom
     int win_height;
 };
 
-static void app_set_color(const app_settings_t &app);
+static void app_set_color(SDL_Renderer *renderer, const color_t &pen_color);
 static exit_t app_draw_lines(const edges_arr_t &edges, const points_arr_t &points, SDL_Renderer *renderer, const app_geom_t app_geom);
-static void app_draw_line(SDL_Renderer *renderer, const point_t point_a, const point_t point_b, const app_geom_t app_geom);
+static void app_draw_line(SDL_Renderer *renderer, const line3D_t &line3D, const app_geom_t app_geom);
 static void draw_line(SDL_Renderer *renderer, point2D_t point2D_a, point2D_t point2D_b);
 
 app_settings_t *app_init(const char *title, const int width, const int height)
@@ -108,9 +108,11 @@ int app_is_running(void)
     return is_running;
 }
 
-void app_geometry(const app_settings_t &app, app_geom_t &app_geom)
+void app_geometry(SDL_Window *window, app_geom_t &app_geom)
 {
-    SDL_GetWindowSize(app.window, &app_geom.win_width, &app_geom.win_height);
+    if (!window)
+        return;
+    SDL_GetWindowSize(window, &app_geom.win_width, &app_geom.win_height);
 }
 
 const Uint8 *app_get_keyboard_state(const app_settings_t &app)
@@ -122,42 +124,44 @@ exit_t object_draw(const app_settings_t &app, const object_t &obj)
 {
     exit_t exit_code = OK;
         
-    app_set_color(app);
+    app_set_color(app.renderer, app.pen_color);
 
     app_geom_t app_geom;
-    app_geometry(app, app_geom);
+    app_geometry(app.window, app_geom);
 
     app_draw_lines(obj.edges, obj.vertices, app.renderer, app_geom);
     return exit_code;
 }
 
-static void app_set_color(const app_settings_t &app)
+static void app_set_color(SDL_Renderer *renderer, const color_t &pen_color)
 {
-    color_t pen_color = app.pen_color;
-    SDL_SetRenderDrawColor(app.renderer, pen_color.r, pen_color.g, pen_color.b, pen_color.a);
+    if (!renderer)
+        return;
+
+    SDL_SetRenderDrawColor(renderer, pen_color.r, pen_color.g, pen_color.b, pen_color.a);
 }
 
 static exit_t app_draw_lines(const edges_arr_t &edges, const points_arr_t &points, SDL_Renderer *renderer, const app_geom_t app_geom)
 {
     exit_t exit_code = OK;
-    if (!renderer || edges.size == 0 || points.size == 0)
+    if (!renderer)
         return INVALID_ARGS;
 
-    for (size_t i = 0; i < edges.size; i++)
+    for (size_t i = 0; exit_code == OK && i < edges.size; i++)
     {
-        int ind1 = edges_arr_get_data(edges)[i].first_vertex;
-        int ind2 = edges_arr_get_data(edges)[i].second_vertex;
-        app_draw_line(renderer, points.data[ind1], points.data[ind2], app_geom);
+        line3D_t line = line_init();
+        exit_code = edge_get_points(line, edges.data[i], points);
+        if (exit_code == OK)
+            app_draw_line(renderer, line, app_geom);
     }
     return exit_code;
-}
+}   
 
-static void app_draw_line(SDL_Renderer *renderer, const point_t point_a, const point_t point_b, const app_geom_t app_geom)
+static void app_draw_line(SDL_Renderer *renderer, const line3D_t &line3D, const app_geom_t app_geom)
 {
     if (!renderer) 
         return;
     
-    line3D_t line3D = { point_a, point_b };
     line2D_t line2D;
     int is_visible = calc_visible_line_projection(line2D, line3D, app_geom.win_width, app_geom.win_height);
 

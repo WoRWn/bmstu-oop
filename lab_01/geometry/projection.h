@@ -22,6 +22,7 @@ typedef struct line2D
 } line2D_t;
 
 point2D_t point2D_init(void);
+line3D_t line_init(void);
 int calc_visible_line_projection(line2D_t &line2D, const line3D_t &line3D, int width, int height);
 
 #endif

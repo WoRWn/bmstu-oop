@@ -1,10 +1,9 @@
 #include "object.h"
 
 static exit_t object_fread(object_t &obj, FILE *file);
-static exit_t object_transfer(object_t dst, const object_t &src);
-
+static exit_t object_transfer(object_t &dst, const object_t &src);
+static exit_t object_is_valid(const object_t &obj);
 static int object_check_edges(const points_arr_t &points, const edges_arr_t &edges);
-static int object_check_edge(const edge_t &edge, const size_t points_cnt);
 
 object_t object_init(void)
 {
@@ -109,7 +108,7 @@ static exit_t object_fread(object_t &obj, FILE *file)
     return exit_code;
 }
 
-static exit_t object_transfer(object_t dst, const object_t &src)
+static exit_t object_transfer(object_t &dst, const object_t &src)
 {
     dst = src;
     return OK;
@@ -127,11 +126,6 @@ static int object_check_edges(const points_arr_t &points, const edges_arr_t &edg
 {
     int edges_is_valid = 1;
     for (size_t i = 0; i < edges.size && edges_is_valid; i++)
-        edges_is_valid = object_check_edge(edges.data[i], points.size);
+        edges_is_valid = check_edge(edges.data[i], points.size);
     return edges_is_valid;
-}
-
-static int object_check_edge(const edge_t &edge, const size_t points_cnt)
-{
-    return edge.first_vertex < points_cnt && edge.second_vertex < points_cnt;
 }
