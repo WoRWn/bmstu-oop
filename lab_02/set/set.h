@@ -1,9 +1,8 @@
-#ifndef SET_H
-#define SET_H
+#pragma once
+
 #include "const_iterator.h"
 #include "base_set.h"
 #include <initializer_list>
-#include <ranges>
 #include <compare>
 #include "concepts.h"
 
@@ -15,13 +14,14 @@ public:
     using value_type = T;
     using size_type = int;
     using const_iterator = ConstIterator<T>;
+    using iterator = ConstIterator<T>;
 
     // Констуркторы без шаблонов
     Set() noexcept;
 
     Set(size_type arr_size, const T* array);
 
-    Set(const Set<T> &other);
+    explicit Set(const Set<T> &other);
 
     Set(Set<T> &&other) noexcept;
 
@@ -32,10 +32,7 @@ public:
     Set(size_type arr_size, const U* array);
 
     template<Convertible<T> U>
-    Set(const Set<U> &other);
-
-    template<Convertible<T> U>
-    Set(Set<U> &&other) noexcept;
+    explicit Set(const Set<U> &other);
 
     template<Convertible<T> U>
     explicit Set(std::initializer_list<U> list);
@@ -44,15 +41,9 @@ public:
     template<ConvertibleRange<T> R>
     Set(const R &range);
 
-    template<ConvertibleRange<T> R>
-    Set(R&& range);
-
     // Конструкторы от контейнера
     template<ConvertibleContainer<T> C>
     Set(const C &container);
-
-    template<ConvertibleContainer<T> C>
-    Set(C &&container);
 
     // Конструкторы от итератора
     template<ConvertibleIterator<T> It, Sentinel<It> S>
@@ -73,63 +64,60 @@ public:
     Set<T> &operator=(const Set<U> &other);
 
     template<Convertible<T> U>
-    Set<T> &operator=(Set<U> &&other) noexcept;
-
-    template<Convertible<T> U>
     Set<T> &operator=(std::initializer_list<U> list);
 
     // Операторы присваивания диапазона с шаблоном
     template<ConvertibleRange<T> R>
     Set<T> &operator=(const R &range);
 
-    template<ConvertibleRange<T> R>
-    Set<T> &operator=(R &&range);
-
     // Операторы присваивания контейнера с шаблоном
     template<ConvertibleContainer<T> C>
     Set<T> &operator=(const C &container);
 
-    template<ConvertibleContainer<T> C>
-    Set<T> &operator=(C &&other);
-
     // Размер
-    size_type Size() const noexcept override;
+    size_type size() const noexcept override;
+
+    // Емкость
+    size_type capacity() const noexcept;
      
     // Проверка на пустоту
     bool IsEmpty() const noexcept override;
 
+    bool operator!() noexcept;
+
     // Очистка
     void Clear() noexcept override;
-
-    void operator!() noexcept;
 
     // Проверка на наличие элемента
     template<Convertible<T> U>
     bool Contains(const U &value) const noexcept;
 
+    template<Convertible<T> U>
+    bool operator<(const U &value) const noexcept;
+
     // Добавление элемента
     template<Convertible<T> U>
-    void Add(const U &value) noexcept;
+    bool Add(const U &value) noexcept;
 
     template<Convertible<T> U>
-    Set<T> operator+=(const U &value) noexcept;
+    Set<T> &operator+=(const U &value) noexcept;
 
-    template<Convertible<T> U>
-    void operator+(const U &value) noexcept;
+    template<HasCommon<T> U>
+    Set<std::common_type_t<T, U>> operator+(const U &value) noexcept;
 
     // Удаление элемента
     template<Convertible<T> U>
-    void Erase(const U &value) noexcept;
+    bool Erase(const U &value) noexcept;
 
     template<Convertible<T> U>
-    Set<T> operator-=(const U &value) noexcept;
+    Set<T> &operator-=(const U &value) noexcept;
 
-    template<Convertible<T> U>
-    void operator-(const U &value) noexcept;
+    template<HasCommon<T> U>
+    Set<std::common_type_t<T, U>> operator-(const U &value) noexcept;
 
     // Объединение
     template<Convertible<T> U>
-    Set<T> Union(const Set<U> &other);
+    Set<T> &Union(const Set<U> &other);
 
     template<Convertible<T> U>
     Set<T> &operator|=(const Set<U> &other) noexcept;
@@ -145,7 +133,7 @@ public:
 
     // Пересечение
     template<Convertible<T> U>
-    Set<T> Intersection(const Set<U> &other);
+    Set<T> &Intersection(const Set<U> &other);
 
     template<Convertible<T> U>
     Set<T> &operator&=(const Set<U> &other) noexcept;
@@ -161,7 +149,7 @@ public:
 
     // Разность
     template<Convertible<T> U>
-    Set<T> Difference(const Set<U> &other);
+    Set<T> &Difference(const Set<U> &other);
 
     template<Convertible<T> U>
     Set<T> &operator-=(const Set<U> &other) noexcept;
@@ -171,7 +159,7 @@ public:
 
     // Симметрическая разность
     template<Convertible<T> U>
-    Set<T> SymmetricDifference(const Set<U> &other);
+    Set<T> &SymmetricDifference(const Set<U> &other);
 
     template<Convertible<T> U>
     Set<T> &operator^=(const Set<U> &other) noexcept;    
@@ -229,7 +217,7 @@ public:
 
 private:
     std::shared_ptr<T[]> data;
-    int capacity;
+    int set_capacity;
 
     void resize(size_type new_capacity) noexcept;
 
@@ -242,8 +230,9 @@ private:
     void push_back(const U &value) noexcept;
 };
 
+template<ContainerElemType T, HasCommon<T> U>
+Set<std::common_type_t<T, U>> operator+(const U &value, const Set<T> &set);
+
 #include "set.hpp"
 
-static_assert(std::ranges::contiguous_range<Set<int>>);
-
-#endif
+static_assert(Container<Set<int>>);

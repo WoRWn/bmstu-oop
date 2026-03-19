@@ -1,6 +1,4 @@
-#ifndef BASE_ITERATOR_H
-#define BASE_ITERATOR_H
-
+#pragma once
 class BaseIterator
 {
 public:
@@ -18,4 +16,3 @@ protected:
 
 BaseIterator::~BaseIterator() = default;
 
-#endif

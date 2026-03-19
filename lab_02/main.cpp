@@ -1,7 +1,5 @@
 #include <iostream>
 #include <vector>
-#include <list>
-#include <string>
 #include "set.h"
 
 void TestConstructors();
@@ -112,17 +110,14 @@ void TestElementOps()
     s += 10;
     std::cout << "s += 10 -> " << s << "\n";
 
-    s + 12;
-    std::cout << "s + 12 -> " << s << "\n";
-
     s.Erase(4);
     std::cout << "Erase(4) -> " << s << "\n";
 
     s -= 2;
     std::cout << "s -= 2 -> " << s << "\n";
 
-    s - 6;
-    std::cout << "s - 6 -> " << s << "\n";
+    s -= 6;
+    std::cout << "s -= 6 -> " << s << "\n";
 
     !s;
     std::cout << "!s -> " << s << " empty=" << s.IsEmpty() << "\n";
@@ -138,8 +133,8 @@ void TestSetOps()
     std::cout << "A = " << A << "\n";
     std::cout << "B = " << B << "\n";
 
-    auto u = A.Union(B);
-    std::cout << "Union(A,B) -> " << u << "\n";
+    A.Union(B);
+    std::cout << "Union(A,B) -> " << A << "\n";
 
     A = {1,2,3,4,5};
     A |= B;
@@ -150,56 +145,28 @@ void TestSetOps()
     std::cout << "A += B -> " << A << "\n";
 
     A = {1,2,3,4,5};
-    auto orOp = A | B;
-    std::cout << "A | B -> " << orOp << "\n";
-
-    A = {1,2,3,4,5};
-    auto plusOp = A + B;
-    std::cout << "A + B -> " << plusOp << "\n";
-
-    A = {1,2,3,4,5};
-    auto i = A.Intersection(B);
-    std::cout << "Intersection(A,B) -> " << i << "\n";
+    A.Intersection(B);
+    std::cout << "Intersection(A,B) -> " << A << "\n";
 
     A = {1,2,3,4,5};
     A &= B;
     std::cout << "A &= B -> " << A << "\n";
 
     A = {1,2,3,4,5};
-    A *= B;
-    std::cout << "A *= B -> " << A << "\n";
-
-    A = {1,2,3,4,5};
-    auto andOp = A & B;
-    std::cout << "A & B -> " << andOp << "\n";
-
-    A = {1,2,3,4,5};
-    auto mulOp = A * B;
-    std::cout << "A * B -> " << mulOp << "\n";
-
-    A = {1,2,3,4,5};
-    auto d = A.Difference(B);
-    std::cout << "Difference(A,B) -> " << d << "\n";
+    A.Difference(B);
+    std::cout << "Difference(A,B) -> " << A << "\n";
 
     A = {1,2,3,4,5};
     A -= B;
     std::cout << "A -= B -> " << A << "\n";
 
     A = {1,2,3,4,5};
-    auto subOp = A - B;
-    std::cout << "A - B -> " << subOp << "\n";
-
-    A = {1,2,3,4,5};
-    auto s = A.SymmetricDifference(B);
-    std::cout << "SymmetricDifference(A,B) -> " << s << "\n";
+    A.SymmetricDifference(B);
+    std::cout << "SymmetricDifference(A,B) -> " << A << "\n";
 
     A = {1,2,3,4,5};
     A ^= B;
     std::cout << "A ^= B -> " << A << "\n";
-
-    A = {1,2,3,4,5};
-    auto xorOp = A ^ B;
-    std::cout << "A ^ B -> " << xorOp << "\n";
 }
 
 void TestSetRelations() 

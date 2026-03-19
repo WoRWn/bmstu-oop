@@ -1,5 +1,4 @@
-#ifndef ITERATOR_ERRORS_H
-#define ITERATOR_ERRORS_H
+#pragma once
 
 #include "base_error.h"
 #include <string>
@@ -29,5 +28,3 @@ public:
     ) : BaseError(file_name, class_name, method_name, line, "Incompatible iterators!")
     {}
 };
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef SET_ERRORS_H
-#define SET_ERRORS_H
+#pragma once
 
 #include <string>
 #include "base_error.h"
@@ -41,5 +40,3 @@ public:
     ) : BaseError(file_name, class_name, method_name, line, "Invalid array size!")
     {}
 };
-
-#endif

@@ -1,4 +1,7 @@
+#pragma once
+#include "const_iterator.h"
 #include "iterator_errors.h"
+#include "concepts.h"
 
 template<ContainerElemType T>
 ConstIterator<T>::ConstIterator() noexcept {}
@@ -27,7 +30,7 @@ typename ConstIterator<T>::reference ConstIterator<T>::operator*() const
 }
 
 template<ContainerElemType T>
-typename ConstIterator<T>::pointer ConstIterator<T>::operator->() const noexcept
+typename ConstIterator<T>::pointer ConstIterator<T>::operator->() const
 {
     return &(**this);
 } 
@@ -116,11 +119,8 @@ typename ConstIterator<T>::difference_type ConstIterator<T>::operator-(const Con
 }
 
 template<ContainerElemType T>
-std::partial_ordering ConstIterator<T>::operator<=>(const ConstIterator<T> &other) const noexcept
+std::strong_ordering ConstIterator<T>::operator<=>(const ConstIterator<T> &other) const noexcept
 {
-    if (container_ptr.lock() != other.container_ptr.lock())
-        return std::partial_ordering::unordered;
-
     return container_index <=> other.container_index;
 }
 

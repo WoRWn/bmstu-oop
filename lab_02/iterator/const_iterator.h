@@ -1,5 +1,4 @@
-#ifndef CONST_ITERATOR_H
-#define CONST_ITERATOR_H
+#pragma once
 
 #include <memory>
 #include <compare>
@@ -15,7 +14,7 @@ class ConstIterator : public BaseIterator
 {
 public:
     // Алиасы
-    using iterator_category = std::random_access_iterator_tag;
+    using iterator_category = std::contiguous_iterator_tag;
     using value_type = const T;
     using difference_type = std::ptrdiff_t;
     using pointer = const T*;
@@ -33,12 +32,12 @@ public:
     ~ConstIterator() noexcept override = default;
 
     // Операторы присваивания
-    ConstIterator& operator=(const ConstIterator&) noexcept = default;
-    ConstIterator& operator=(ConstIterator&&) noexcept = default;
+    ConstIterator& operator=(const ConstIterator& other) noexcept = default;
+    ConstIterator& operator=(ConstIterator&& other) noexcept = default;
 
     // Операторы доступа
     reference operator*() const;
-    pointer operator->() const noexcept;
+    pointer operator->() const;
     reference operator[](difference_type n) const;
 
     // Операторы увеличения индекса
@@ -55,7 +54,7 @@ public:
     difference_type operator-(const ConstIterator& other) const noexcept;
 
     // Операторы сравнения
-    std::partial_ordering operator<=>(const ConstIterator<T> &other) const noexcept;
+    std::strong_ordering operator<=>(const ConstIterator<T> &other) const noexcept;
     bool operator==(const ConstIterator<T> &other) const noexcept;
 
 private:
@@ -64,7 +63,7 @@ private:
     void IsContainerValid() const;
 
     friend class Set<T>;
-    explicit ConstIterator(std::shared_ptr<T[]>, int index, int size) noexcept; 
+    ConstIterator(std::shared_ptr<T[]>, int index, int size) noexcept; 
 };
 
 template<typename T>
@@ -73,5 +72,3 @@ ConstIterator<T> operator+(typename ConstIterator<T>::difference_type n, const C
 #include "const_iterator.hpp"
 
 static_assert(std::contiguous_iterator<ConstIterator<int>>);
-
-#endif
