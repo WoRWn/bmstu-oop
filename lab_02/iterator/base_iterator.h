@@ -14,5 +14,5 @@ protected:
     int container_size;
 };
 
-BaseIterator::~BaseIterator() = default;
+inline BaseIterator::~BaseIterator() = default;
 

@@ -129,3 +129,9 @@ bool ConstIterator<T>::operator==(const ConstIterator<T> &other) const noexcept
 {
     return container_ptr.lock() == other.container_ptr.lock() && container_index == other.container_index;
 }
+
+template<ContainerElemType T>
+ConstIterator<T>::operator bool() const noexcept
+{
+    return !container_ptr.expired();
+}

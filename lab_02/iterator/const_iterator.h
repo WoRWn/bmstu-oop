@@ -57,6 +57,8 @@ public:
     std::strong_ordering operator<=>(const ConstIterator<T> &other) const noexcept;
     bool operator==(const ConstIterator<T> &other) const noexcept;
 
+    operator bool() const noexcept;
+
 private:
     std::weak_ptr<T[]> container_ptr;
 

@@ -126,10 +126,10 @@ public:
     Set<T> &operator+=(const Set<U> &other) noexcept;
 
     template<HasCommon<T> U>
-    Set<std::common_type_t<T, U>> operator|(const Set<U> &other) noexcept;
+    Set<std::common_type_t<T, U>> operator|(const Set<U> &other);
 
     template<HasCommon<T> U>
-    Set<std::common_type_t<T, U>> operator+(const Set<U> &other) noexcept;
+    Set<std::common_type_t<T, U>> operator+(const Set<U> &other);
 
     // Пересечение
     template<Convertible<T> U>
@@ -142,10 +142,10 @@ public:
     Set<T> &operator*=(const Set<U> &other) noexcept;
 
     template<HasCommon<T> U>
-    Set<std::common_type_t<T, U>> operator&(const Set<U> &other) noexcept;
+    Set<std::common_type_t<T, U>> operator&(const Set<U> &other);
 
     template<HasCommon<T> U>
-    Set<std::common_type_t<T, U>> operator*(const Set<U> &other) noexcept;
+    Set<std::common_type_t<T, U>> operator*(const Set<U> &other);
 
     // Разность
     template<Convertible<T> U>
@@ -155,7 +155,7 @@ public:
     Set<T> &operator-=(const Set<U> &other) noexcept;
 
     template<HasCommon<T> U>
-    Set<std::common_type_t<T, U>> operator-(const Set<U> &other) noexcept;
+    Set<std::common_type_t<T, U>> operator-(const Set<U> &other);
 
     // Симметрическая разность
     template<Convertible<T> U>
@@ -165,7 +165,7 @@ public:
     Set<T> &operator^=(const Set<U> &other) noexcept;    
 
     template<HasCommon<T> U>
-    Set<std::common_type_t<T, U>> operator^(const Set<U> &other) noexcept;
+    Set<std::common_type_t<T, U>> operator^(const Set<U> &other);
 
     // Сравнение
     template<Convertible<T> U>

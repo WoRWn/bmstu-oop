@@ -393,14 +393,14 @@ Set<T> &Set<T>::operator+=(const Set<U> &other) noexcept
 
 template<ContainerElemType T>
 template<HasCommon<T> U>
-Set<std::common_type_t<T, U>> Set<T>::operator|(const Set<U> &other) noexcept
+Set<std::common_type_t<T, U>> Set<T>::operator|(const Set<U> &other)
 {
     return Union(other);
 }
 
 template<ContainerElemType T>
 template<HasCommon<T> U>
-Set<std::common_type_t<T, U>> Set<T>::operator+(const Set<U> &other) noexcept
+Set<std::common_type_t<T, U>> Set<T>::operator+(const Set<U> &other) 
 {
     return Union(other);
 }
@@ -450,14 +450,14 @@ Set<T> &Set<T>::operator*=(const Set<U> &other) noexcept
 
 template<ContainerElemType T>
 template<HasCommon<T> U>
-Set<std::common_type_t<T, U>> Set<T>::operator&(const Set<U> &other) noexcept
+Set<std::common_type_t<T, U>> Set<T>::operator&(const Set<U> &other)
 {
     return Intersection(other);
 }
 
 template<ContainerElemType T>
 template<HasCommon<T> U>
-Set<std::common_type_t<T, U>> Set<T>::operator*(const Set<U> &other) noexcept
+Set<std::common_type_t<T, U>> Set<T>::operator*(const Set<U> &other)
 {
     return Intersection(other);
 }
@@ -491,7 +491,7 @@ Set<T> &Set<T>::Difference(const Set<U> &other)
 
 template<ContainerElemType T>
 template<HasCommon<T> U>
-Set<std::common_type_t<T, U>> Set<T>::operator-(const Set<U> &other) noexcept
+Set<std::common_type_t<T, U>> Set<T>::operator-(const Set<U> &other)
 {
     return Difference(other);
 }
@@ -533,7 +533,7 @@ Set<T> &Set<T>::SymmetricDifference(const Set<U> &other)
 
 template<ContainerElemType T>
 template<HasCommon<T> U>
-Set<std::common_type_t<T, U>> Set<T>::operator^(const Set<U> &other) noexcept
+Set<std::common_type_t<T, U>> Set<T>::operator^(const Set<U> &other) 
 {
     return SymmetricDifference(other);
 }
